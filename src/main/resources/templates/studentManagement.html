@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management Page</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 30px;
+        }
+        .top-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .username-display {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+        .btn-department {
+            background: #ffc107;
+            border: none;
+            color: #333;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-department:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .page-header h2 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        .form-card h4 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+        .table-card h4 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-warning {
+            border-radius: 8px;
+            padding: 5px 15px;
+        }
+        .btn-danger {
+            border-radius: 8px;
+            padding: 5px 15px;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead {
+            background: #f8f9fa;
+        }
+        .table thead th {
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            padding: 15px;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        .pagination {
+            margin-top: 20px;
+        }
+        .pagination .page-link {
+            border-radius: 8px;
+            margin: 0 3px;
+            color: #667eea;
+            border: 2px solid #e0e0e0;
+        }
+        .pagination .page-link:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .pagination .active .page-link {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        .badge {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Top Navigation -->
+<div class="top-nav">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <!-- Left: Logout Button -->
+            <div>
+                <a href="/logout" class="btn btn-logout">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                </a>
+            </div>
+
+            <!-- Right: Username & Department Button (if Manager) -->
+            <div class="d-flex align-items-center gap-3">
+                <span th:if="${isManager}" class="badge bg-success">
+                    <i class="fas fa-crown me-1"></i> Manager
+                </span>
+                <span th:if="${isStaff}" class="badge bg-info">
+                    <i class="fas fa-user me-1"></i> Staff
+                </span>
+
+                <a th:if="${isManager}" href="/departments" class="btn btn-department">
+                    <i class="fas fa-building me-2"></i> Department
+                </a>
+
+                <span class="username-display">
+                    <i class="fas fa-user-circle me-2"></i>
+                    Welcome, <strong th:text="${loggedInUser.username}"></strong>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2><i class="fas fa-user-graduate me-2"></i> Student Management</h2>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:if="${param.success[0] == 'added'}">Student added successfully!</span>
+        <span th:if="${param.success[0] == 'updated'}">Student updated successfully!</span>
+        <span th:if="${param.success[0] == 'deleted'}">Student deleted successfully!</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:if="${param.error[0] == 'permission'}">You don't have permission for this action!</span>
+        <span th:if="${param.error[0] == 'ownership'}">You can only edit/delete students created by you!</span>
+        <span th:if="${param.error[0] == 'notfound'}">Student not found!</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- FORM: CHỈ HIỆN KHI LÀ STAFF -->
+    <div th:if="${isStaff}" class="form-card">
+        <h4>
+            <i class="fas fa-plus-circle me-2"></i>
+            <span th:text="${editMode} ? 'Update Student' : 'Add New Student'"></span>
+        </h4>
+
+        <form th:action="${editMode} ? @{'/students/update/' + ${student.id}} : @{/students/add}"
+              method="post"
+              th:object="${student}">
+
+            <div class="row">
+                <!-- Student ID -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-id-card me-1"></i> Student ID</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{studentId}"
+                           placeholder="e.g. SE123456"
+                           required>
+                    <div class="text-danger" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}"></div>
+                </div>
+
+                <!-- Name -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-user me-1"></i> Name</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{name}"
+                           placeholder="Enter student name (5-50 characters)"
+                           required>
+                    <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+
+                <!-- GPA -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-chart-line me-1"></i> GPA</label>
+                    <input type="number"
+                           class="form-control"
+                           th:field="*{gpa}"
+                           step="0.01"
+                           min="0"
+                           max="10"
+                           placeholder="0.0 - 10.0"
+                           required>
+                    <div class="text-danger" th:if="${#fields.hasErrors('gpa')}" th:errors="*{gpa}"></div>
+                </div>
+
+                <!-- Department -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"><i class="fas fa-building me-1"></i> Department</label>
+                    <select class="form-select" name="departmentId" required>
+                        <option value="">-- Select Department --</option>
+                        <option th:each="dept : ${departments}"
+                                th:value="${dept.id}"
+                                th:text="${dept.departmentName}"
+                                th:selected="${editMode and student.department != null and student.department.id == dept.id}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i th:class="${editMode} ? 'fas fa-save' : 'fas fa-plus-circle'" class="me-2"></i>
+                    <span th:text="${editMode} ? 'Update' : 'Add'"></span>
+                </button>
+
+                <a th:if="${editMode}" href="/students" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- STUDENT LIST -->
+    <div class="table-card">
+        <h4>
+            <i class="fas fa-list me-2"></i>
+            <span th:if="${isManager}">Top 5 Students (Highest GPA)</span>
+            <span th:if="${isStaff}">Student List</span>
+        </h4>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>GPA</th>
+                    <th>Department</th>
+                    <th>Created By</th>
+                    <th>Created At</th>
+                    <th>Updated At</th>
+                    <th th:if="${isStaff}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${students == null or students.isEmpty()}">
+                    <td th:colspan="${isStaff} ? 9 : 8" class="text-center text-muted">
+                        <i class="fas fa-inbox fa-3x mb-2"></i><br>
+                        No students found
+                    </td>
+                </tr>
+                <tr th:each="student : ${students}">
+                    <td th:text="${student.id}"></td>
+                    <td><span class="badge bg-secondary" th:text="${student.studentId}"></span></td>
+                    <td th:text="${student.name}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${student.gpa >= 8.0} ? 'bg-success' : (${student.gpa >= 6.5} ? 'bg-warning' : 'bg-danger')"
+                              th:text="${student.gpa}">
+                        </span>
+                    </td>
+                    <td th:text="${student.department != null ? student.department.departmentName : 'N/A'}"></td>
+                    <td th:text="${student.createdBy}"></td>
+                    <td th:text="${student.createdAt != null ? #temporals.format(student.createdAt, 'dd/MM/yyyy') : 'N/A'}"></td>
+                    <td th:text="${student.updatedAt != null ? #temporals.format(student.updatedAt, 'dd/MM/yyyy') : 'N/A'}"></td>
+
+                    <!-- Actions (CHỈ STAFF) -->
+                    <td th:if="${isStaff}">
+                        <a th:href="@{'/students/edit/' + ${student.id}}"
+                           class="btn btn-warning btn-sm"
+                           th:if="${student.createdBy == loggedInUser.username}">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a th:href="@{'/students/delete/' + ${student.id}}"
+                           class="btn btn-danger btn-sm"
+                           th:if="${student.createdBy == loggedInUser.username}"
+                           onclick="return confirm('Are you sure you want to delete this student?')">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                        <span th:if="${student.createdBy != loggedInUser.username}" class="text-muted small">
+                            <i class="fas fa-lock"></i> No access
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION: CHỈ HIỆN CHO STAFF -->
+        <nav th:if="${isStaff and studentPage != null and studentPage.totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/students(page=${currentPage - 1})}">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </a>
+                </li>
+
+                <!-- Page Numbers -->
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, studentPage.totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/students(page=${i})}" th:text="${i + 1}"></a>
+                </li>
+
+                <!-- Next -->
+                <li class="page-item" th:classappend="${currentPage == studentPage.totalPages - 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/students(page=${currentPage + 1})}">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
